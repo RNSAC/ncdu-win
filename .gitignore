@@ -1,0 +1,21 @@
+# Política de publicação
+*.[mM][dD]
+*.markdown
+.env
+.env.*
+*.log
+*.local
+*.pfx
+*.key
+*.pem
+.vscode/
+.idea/
+dist/
+*.exe
+*.msi
+*.wixpdb
+*.zip
+*.test
+coverage.*
+Thumbs.db
+Desktop.ini

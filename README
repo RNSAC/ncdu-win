@@ -1,0 +1,67 @@
+ncdu-win                                                     Windows x64
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Onde foi parar o espaço do disco? Abre o terminal, escreve ncdu e segue
+as pastas maiores com as setas. A análise é local e só de leitura.
+
+  ncdu-win    D:\Projetos                                   Exemplo
+  ──────────────────────────────────────────────────────────────────
+     No disco     Parte    Na pasta                 Nome
+  >  24,0 GiB     60,0%    ████████████········     Video\
+     12,0 GiB     30,0%    ██████··············     Projetos antigos\
+      4,0 GiB     10,0%    ██··················     arquivo.zip
+  ──────────────────────────────────────────────────────────────────
+  ↑↓ Mover     → Abrir     ← Voltar     i Detalhes     ? Ajuda     q Sair
+
+
+Começar
+───────
+  https://github.com/RNSAC/ncdu-win/releases/latest
+
+  Instalador    Abre ncdu-win-x64.msi e escolhe Instalar. Para usar ncdu
+                em qualquer pasta, marca a opção do PATH e volta a abrir
+                o terminal. Também tens um atalho no menu Iniciar.
+
+  Portátil      Abre ncdu.exe diretamente. No PowerShell, usa .\ncdu.exe
+                a partir da pasta onde guardaste o ficheiro.
+
+  Remoção       Desinstala ncdu-win nas Aplicações instaladas do Windows.
+                Se usaste a versão portátil, basta remover o executável.
+
+
+No terminal
+───────────
+  ncdu                         Analisa C:\
+  ncdu .                       Explora a pasta atual
+  ncdu "D:\Os meus projetos"   Começa numa pasta à tua escolha
+  ncdu --resumo .              Lista as 20 maiores entradas e termina
+  ncdu --licencas              Mostra os avisos de terceiros
+
+  a  alterna entre tamanho lógico e espaço alocado no disco
+  n  ordena por nome ou tamanho        r  repete a leitura
+  !  leitura parcial                 =  ligação física já contabilizada
+
+  As barras mostram a proporção de cada entrada na pasta aberta. Os totais
+  do volume vêm do Windows. Os valores podem diferir por causa de dados do
+  sistema, permissões e alterações feitas durante a leitura.
+
+  Funciona em discos NTFS locais fixos. Exclui pontos de reanálise,
+  incluindo junções, e entradas offline. Conta cada ficheiro uma vez,
+  na primeira ligação física encontrada. A pasta que recebe esse espaço
+  pode variar. A árvore fica em memória até saíres.
+
+
+Compilar em Windows x64
+───────────────────────
+  Usa a versão do Go indicada em go.mod. Só o MSI requer WiX CLI 5.0.2.
+  Executa os comandos seguintes na raiz do projeto.
+
+  go mod download
+  go mod verify
+  go test ./...
+  go vet ./...
+  go build -trimpath -buildvcs=false -ldflags "-s -w" -o dist\ncdu.exe .
+  wix build install.wxs -arch x64 -d Version=1.0.0 -pdbtype none -o dist\ncdu-win-x64.msi
+
+  Implementação independente em Go, inspirada no ncdu. Os avisos das
+  dependências encontram-se em LICENCAS.txt e no próprio executável.

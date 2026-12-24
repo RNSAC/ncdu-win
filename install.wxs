@@ -1,0 +1,80 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="ncdu-win" Manufacturer="RNSAC" Language="2070" Codepage="1252"
+           Version="$(var.Version)" UpgradeCode="F4106C59-4570-4D76-B376-FCF0F90783D1" Scope="perUser">
+    <SummaryInformation Description="ncdu-win | Analisador de espaço em disco para Windows" Manufacturer="RNSAC" />
+    <MajorUpgrade DowngradeErrorMessage="Já tens uma versão mais recente do ncdu-win." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/RNSAC/ncdu-win" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ADDTOPATH" Secure="yes" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="ncdu-win">
+          <Component Id="Scanner" Guid="4F06DE06-8DB5-4A07-89DC-F785D6A1524E">
+            <RegistryValue Root="HKCU" Key="Software\RNSAC\ncdu-win" Name="Version"
+                           Type="string" Value="[ProductVersion]" KeyPath="yes" />
+            <File Id="ScannerExe" Source="dist\ncdu.exe" />
+            <Shortcut Id="LaunchScanner" Directory="ProgramMenuFolder" Name="ncdu-win"
+                      Target="[#ScannerExe]" WorkingDirectory="INSTALLFOLDER"
+                      Description="Descobre o que ocupa espaço no disco C:" />
+            <RemoveFolder Id="RemoveEmptyDir" On="uninstall" />
+          </Component>
+          <Component Id="Terminal" Guid="9645140F-E1E2-4F91-84C0-288664DD461B" Condition="ADDTOPATH = 1">
+            <RegistryValue Root="HKCU" Key="Software\RNSAC\ncdu-win" Name="Terminal"
+                           Type="integer" Value="1" KeyPath="yes" />
+            <Environment Id="UserPath" Name="PATH" Value="[INSTALLFOLDER]" Part="last"
+                         Action="set" System="no" Permanent="no" />
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+    <Feature Id="Product" Title="ncdu-win" Level="1">
+      <ComponentRef Id="Scanner" />
+      <ComponentRef Id="Terminal" />
+    </Feature>
+
+    <UI>
+      <TextStyle Id="Body" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="Title" FaceName="Segoe UI" Size="16" Bold="yes" Red="0" Green="91" Blue="107" />
+      <TextStyle Id="Code" FaceName="Consolas" Size="10" Bold="yes" Red="0" Green="91" Blue="107" />
+      <Property Id="DefaultUIFont" Value="Body" />
+      <Dialog Id="InstallDlg" Width="370" Height="218" Title="ncdu-win  |  Windows x64">
+        <Control Id="Heading" Type="Text" X="18" Y="12" Width="336" Height="26" Text="{\Title}ncdu-win  [ProductVersion]" />
+        <Control Id="Intro" Type="Text" X="18" Y="44" Width="334" Height="32"
+                 Text="Descobre o que ocupa espaço no disco. Explora pastas no terminal com as setas, sem apagar ficheiros." />
+        <Control Id="Details" Type="Text" X="18" Y="82" Width="334" Height="34"
+                 Text="Instalação apenas para a tua conta, com atalho no menu Iniciar. O programa funciona offline e analisa discos NTFS locais." />
+        <Control Id="Path" Type="CheckBox" X="18" Y="119" Width="336" Height="20"
+                 Property="ADDTOPATH" CheckBoxValue="1" Text="Adicionar o comando ncdu ao PATH desta conta" />
+        <Control Id="Hint" Type="Text" X="29" Y="143" Width="316" Height="21"
+                 Text="Se ativares esta opção, reabre o terminal após a instalação." />
+        <Control Id="Rule" Type="Line" X="0" Y="171" Width="370" Height="1" />
+        <Control Id="Install" Type="PushButton" X="186" Y="184" Width="78" Height="21"
+                 Default="yes" Text="Instalar">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+        <Control Id="Cancel" Type="PushButton" X="274" Y="184" Width="78" Height="21"
+                 Cancel="yes" Text="Cancelar">
+          <Publish Event="EndDialog" Value="Exit" />
+        </Control>
+      </Dialog>
+      <Dialog Id="DoneDlg" Width="370" Height="178" Title="ncdu-win  |  Windows x64">
+        <Control Id="Heading" Type="Text" X="18" Y="12" Width="336" Height="26" Text="{\Title}Tudo pronto" />
+        <Control Id="Intro" Type="Text" X="18" Y="46" Width="332" Height="30"
+                 Text="Procura ncdu-win no menu Iniciar. Se ativaste o comando, usa o exemplo abaixo num novo terminal para analisar a pasta atual." />
+        <Control Id="Example" Type="Text" X="18" Y="83" Width="336" Height="18" Text="{\Code}ncdu ." />
+        <Control Id="Keys" Type="Text" X="18" Y="108" Width="336" Height="19" Text="Setas para navegar     |     ? para ajuda     |     Q para sair" />
+        <Control Id="Close" Type="PushButton" X="274" Y="142" Width="78" Height="21"
+                 Default="yes" Cancel="yes" Text="Concluir">
+          <Publish Event="EndDialog" Value="Return" />
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="InstallDlg" Before="CostInitialize" Condition="NOT Installed AND NOT REMOVE" />
+        <Show Dialog="DoneDlg" OnExit="success" Condition="NOT Installed AND NOT REMOVE" />
+      </InstallUISequence>
+    </UI>
+  </Package>
+</Wix>
