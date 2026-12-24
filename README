@@ -1,60 +1,72 @@
 ncdu-win                                                     Windows x64
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Onde foi parar o espaço do disco? Abre o terminal, escreve ncdu e segue
-as pastas maiores com as setas. A análise é local e só de leitura.
+Find the folders taking up the most space on a local NTFS drive. Start
+with “ncdu .” in any folder, follow the largest bars, and press “a” to compare
+file size with space on disk. The scanner runs offline and only reads
+metadata.
 
-  ncdu-win    D:\Projetos                                   Exemplo
+The terminal interface and installer are in Portuguese. Here's a sample.
+
+  ncdu-win    D:\Projects
   ──────────────────────────────────────────────────────────────────
      No disco     Parte    Na pasta                 Nome
   >  24,0 GiB     60,0%    ████████████········     Video\
-     12,0 GiB     30,0%    ██████··············     Projetos antigos\
-      4,0 GiB     10,0%    ██··················     arquivo.zip
+     12,0 GiB     30,0%    ██████··············     Archive\
+      4,0 GiB     10,0%    ██··················     assets.zip
   ──────────────────────────────────────────────────────────────────
   ↑↓ Mover     → Abrir     ← Voltar     i Detalhes     ? Ajuda     q Sair
 
 
-Começar
-───────
+Get started
+───────────
   https://github.com/RNSAC/ncdu-win/releases/latest
 
-  Instalador    Abre ncdu-win-x64.msi e escolhe Instalar. Para usar ncdu
-                em qualquer pasta, marca a opção do PATH e volta a abrir
-                o terminal. Também tens um atalho no menu Iniciar.
+  Installer   Open ncdu-win-x64.msi. To run ncdu from any folder, check
+              “Adicionar o comando ncdu ao PATH desta conta” before you
+              click “Instalar”. Reopen your terminal after installation.
+              You can also launch ncdu-win from the Start menu.
 
-  Portátil      Abre ncdu.exe diretamente. No PowerShell, usa .\ncdu.exe
-                a partir da pasta onde guardaste o ficheiro.
+  Portable    Double-click ncdu.exe or run .\ncdu.exe in PowerShell from
+              the folder where you saved it. No installation required.
 
-  Remoção       Desinstala ncdu-win nas Aplicações instaladas do Windows.
-                Se usaste a versão portátil, basta remover o executável.
-
-
-No terminal
-───────────
-  ncdu                         Analisa C:\
-  ncdu .                       Explora a pasta atual
-  ncdu "D:\Os meus projetos"   Começa numa pasta à tua escolha
-  ncdu --resumo .              Lista as 20 maiores entradas e termina
-  ncdu --licencas              Mostra os avisos de terceiros
-
-  a  alterna entre tamanho lógico e espaço alocado no disco
-  n  ordena por nome ou tamanho        r  repete a leitura
-  !  leitura parcial                 =  ligação física já contabilizada
-
-  As barras mostram a proporção de cada entrada na pasta aberta. Os totais
-  do volume vêm do Windows. Os valores podem diferir por causa de dados do
-  sistema, permissões e alterações feitas durante a leitura.
-
-  Funciona em discos NTFS locais fixos. Exclui pontos de reanálise,
-  incluindo junções, e entradas offline. Conta cada ficheiro uma vez,
-  na primeira ligação física encontrada. A pasta que recebe esse espaço
-  pode variar. A árvore fica em memória até saíres.
+  Uninstall   Remove ncdu-win from Installed apps in Windows Settings.
+              For the portable version, simply delete the executable.
 
 
-Compilar em Windows x64
-───────────────────────
-  Usa a versão do Go indicada em go.mod. Só o MSI requer WiX CLI 5.0.2.
-  Executa os comandos seguintes na raiz do projeto.
+Commands and controls
+─────────────────────
+  ncdu                         Scan C:\
+  ncdu .                       Explore the current folder
+  ncdu "D:\My projects"        Start in a specific folder
+  ncdu --resumo .              Print the 20 largest entries and exit
+  ncdu --licencas              Show third-party notices
+
+  ↑ ↓  Move the selection        → / Enter  Open a folder or inspect a file
+  ←    Go back                   i        Show details
+  a    Toggle size on disk       n        Sort by name or size
+  r    Rescan from the root      ?        Help                 q  Quit
+
+
+Reading the results
+───────────────────
+  Each bar shows an entry's share of the current folder. The drive totals
+  come from Windows. System data, permissions, and changes during a scan
+  can cause these figures to differ from the sum of the entries.
+
+  !   The scan could only read part of this folder or a subfolder.
+  =   Another hard link already accounts for this file's space. The first
+      link encountered gets the full size and may vary between scans.
+
+  ncdu-win scans fixed local NTFS drives. It skips reparse points, including
+  junctions and symbolic links, as well as offline entries. The directory
+  tree stays in memory until you quit.
+
+
+Build on Windows x64
+────────────────────
+  Use the Go version in go.mod. Only the MSI build needs WiX CLI 5.0.2.
+  Run these commands from the repository root.
 
   go mod download
   go mod verify
@@ -63,5 +75,5 @@ Compilar em Windows x64
   go build -trimpath -buildvcs=false -ldflags "-s -w" -o dist\ncdu.exe .
   wix build install.wxs -arch x64 -d Version=1.0.0 -pdbtype none -o dist\ncdu-win-x64.msi
 
-  Implementação independente em Go, inspirada no ncdu. Os avisos das
-  dependências encontram-se em LICENCAS.txt e no próprio executável.
+  An independent Go implementation inspired by ncdu. Third-party notices
+  are included in LICENCAS.txt and embedded in the executable.
